@@ -1,0 +1,52 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial;
+    background-color: #f5d3e4;
+}
+
+form {
+    width: 350px;
+    margin: 100px auto;
+    padding: 30px;
+    background-color: #faeeee;
+    border-radius: 5px;
+    box-shadow: 0 0 10px #ccc;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px;
+    cursor: pointer;
+}
+
+button[type="submit"] {
+    background-color: green;
+    color: white;
+}
+
+button[type="reset"] {
+    background-color: red;
+    color: white;
+}
+
+#error-message {
+    margin: 10px 0;
+}
+
+#error-message.success {
+    color: green;
+}
+
+#error-message.error {
+    color: red;
+}
