@@ -40,10 +40,6 @@ async function connectDB() {
         return;
     }
 
-    if (mongoose.connection.readyState !== 2) {
-        connectionPromise = null;
-    }
-
     if (!connectionPromise) {
         connectionPromise = mongoose.connect(MONGODB_URI)
             .catch(error => {
@@ -100,3 +96,4 @@ if (!process.env.VERCEL) {
 }
 
 module.exports = app;
+
