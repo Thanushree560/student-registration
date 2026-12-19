@@ -1,7 +1,7 @@
-{
-  "dependencies": {
-    "bcrypt": "^6.0.0",
-    "express": "^5.3.0",
-    "mongoose": "^9.13.1"
-  }
+if (!process.env.VERCEL) {
+    app.listen(3000, () => {
+        console.log("Server running on port 3000");
+    });
 }
+
+module.exports = app;
