@@ -27,8 +27,37 @@ const Student = mongoose.model("Student", {
     password: String
 });
 
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+    throw new Error("MONGODB_URI is not configured");
+}
+
+let connectionPromise;
+
+async function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return;
+    }
+
+    if (mongoose.connection.readyState !== 2) {
+        connectionPromise = null;
+    }
+
+    if (!connectionPromise) {
+        connectionPromise = mongoose.connect(MONGODB_URI)
+            .catch(error => {
+                connectionPromise = null;
+                throw error;
+            });
+    }
+
+    await connectionPromise;
+}
+
 app.post("/api/students", async (req, res) => {
     const { name, email, phone, password } = req.body ?? {};
+
     const fields = [name, email, phone, password];
 
     if (fields.some(value =>
@@ -40,36 +69,29 @@ app.post("/api/students", async (req, res) => {
     }
 
     try {
+        await connectDB();
+
         const hash = await bcrypt.hash(password, 10);
 
         await Student.create({
-            name,
-            email,
-            phone,
+            name: name.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
             password: hash
         });
 
         return res.status(201).json({
             message: "Registration successful!"
         });
+
     } catch (error) {
-        console.error(error);
+        console.error("Registration error:", error);
 
         return res.status(500).json({
             message: "Unable to register right now."
         });
     }
 });
-
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-    throw new Error("MONGODB_URI is not configured");
-}
-
-mongoose.connect(MONGODB_URI)
-    .then(() => console.log("MongoDB Atlas Connected"))
-    .catch(error => console.error(error));
 
 if (!process.env.VERCEL) {
     app.listen(3000, () => {
