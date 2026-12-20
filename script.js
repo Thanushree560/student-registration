@@ -1,52 +1,63 @@
+const form = document.getElementById("student-form");
+const message = document.getElementById("error-message");
+const studentsGrid = document.getElementById("students-grid");
+const listMessage = document.getElementById("list-message");
 
-const form = document.querySelector("form");
-const msg = document.getElementById("error-message");
-
-function clearMessage() {
-    msg.textContent = "";
-    msg.classList.remove("success", "error");
-}
-
-form.addEventListener("submit", async function(e) {
+form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    const name = document.getElementById("username").value;
-    const email = document.getElementById("email").value;
-    const phone = document.getElementById("phone").value;
+    const name = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
     const password = document.getElementById("password").value;
-
-    clearMessage();
-
-    if ([name, email, phone, password].some((value) => !value.trim())) {
-        msg.textContent = "Please fill in all fields.";
-        msg.classList.add("error");
-        return;
-    }
 
     try {
         const response = await fetch("/api/students", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({name, email, phone, password})
+            body: JSON.stringify({ name, email, phone, password })
         });
+        const data = await response.json();
+        message.textContent = data.message || "Something went wrong.";
+        message.style.color = response.ok ? "green" : "red";
 
-        let data;
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("Unable to process the server response. Please try again.");
+        if (response.ok) {
+            form.reset();
+            await loadStudents();
         }
-
-        if (!response.ok) {
-            throw new Error(data.message || "Login failed. Please try again.");
-        }
-
-        msg.textContent = data.message;
-        msg.classList.add("success");
     } catch (error) {
-        msg.textContent = error.message || "Unable to log in right now. Please try again.";
-        msg.classList.add("error");
+        message.textContent = "Unable to register student. Please try again.";
+        message.style.color = "red";
     }
 });
 
-form.addEventListener("reset", clearMessage);
+async function loadStudents() {
+    listMessage.textContent = "Loading students...";
+    studentsGrid.replaceChildren();
+
+    try {
+        const response = await fetch("/api/students");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Could not load students.");
+
+        if (data.length === 0) {
+            listMessage.textContent = "No students registered yet.";
+            return;
+        }
+
+        data.forEach((student, index) => {
+            const row = document.createElement("tr");
+            [index + 1, student.name, student.email, student.phone].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+            studentsGrid.appendChild(row);
+        });
+        listMessage.textContent = `Total students: ${data.length}`;
+    } catch (error) {
+        listMessage.textContent = error.message || "Unable to fetch students.";
+    }
+}
+
+document.getElementById("load-students").addEventListener("click", loadStudents);
