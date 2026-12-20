@@ -3,32 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Login form </title>
+    <title>Student Registration</title>
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
-   <form>
-    <input type="text" id="username" placeholder="Student Name">
-    <br><br>
+    <main class="container">
+        <form id="student-form">
+            <h2>Student Registration</h2>
+            <input type="text" id="username" placeholder="Student Name" required>
+            <input type="email" id="email" placeholder="Student Email Address" required>
+            <input type="tel" id="phone" placeholder="Student Contact Number" required>
+            <input type="password" id="password" placeholder="Student Password" required>
+            <button type="submit">Register Student</button>
+            <button type="reset" class="reset-btn">Reset</button>
+            <p id="error-message" role="status"></p>
+        </form>
 
-    <input type="email" id="email" placeholder="Student Email Address">
-    <br><br>
-
-    <input type="tel" id="phone" placeholder="Student Contact Number">
-    <br><br>
-
-    <input type="password" id="password" placeholder="Student Password">
-    <br><br>
-
-    <button type="submit">Login</button>
-
-    <p id="error-message" role="status" aria-live="polite"></p>
-
-    <button type="reset">Reset</button>
-</form>
+        <section class="students-section">
+            <div class="section-heading">
+                <h2>All Students</h2>
+                <button type="button" id="load-students">View All Students</button>
+            </div>
+            <p id="list-message" role="status">Click “View All Students” to display the saved students.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Contact Number</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-grid"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
     <script src="script.js"></script>
-    
 </body>
 </html>
-
-
